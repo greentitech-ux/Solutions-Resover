@@ -7,7 +7,33 @@
 <link rel="stylesheet" href="css/styles.css" />
 </head>
 <body>
-<div id="app">
+
+<!-- CONFIGURAÇÃO (Firebase + código do espaço) -->
+<div id="setup-screen" class="setup-screen hidden">
+  <form id="form-setup" class="setup-card">
+    <h1>🗂️ Secretário Pessoal</h1>
+    <p class="setup-intro">Para sincronizar seus itens entre celular e computador, cole abaixo a configuração do seu projeto Firebase e defina um código de espaço (o mesmo código em todos os aparelhos que devem compartilhar os dados).</p>
+
+    <label>
+      Configuração do Firebase (objeto <code>firebaseConfig</code>)
+      <textarea id="setup-config" rows="8" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", ...}' required></textarea>
+    </label>
+
+    <label>
+      Código do espaço (compartilhe entre seus aparelhos)
+      <div class="setup-code-row">
+        <input id="setup-code" placeholder="ex: joao-secretario-8f2k" required />
+        <button type="button" id="btn-generate-code" class="btn-chip">🎲 Gerar código</button>
+      </div>
+    </label>
+
+    <p id="setup-error" class="setup-error hidden"></p>
+
+    <button type="submit" class="btn-primary">Conectar</button>
+  </form>
+</div>
+
+<div id="app" class="hidden">
 
   <header class="topbar">
     <h1>🗂️ Secretário Pessoal</h1>
@@ -18,12 +44,14 @@
       <button class="tab-btn" data-tab="metricas">Métricas</button>
     </nav>
     <div class="topbar-actions">
+      <span id="sync-status" class="sync-status" title="Status da sincronização">🔄 conectando...</span>
       <button id="btn-notify" title="Ativar lembretes por notificação">🔔 Lembretes</button>
       <button id="btn-export" title="Exportar backup">⬇️ Exportar</button>
       <label class="btn-file" title="Importar backup">
         ⬆️ Importar
         <input type="file" id="input-import" accept="application/json" hidden />
       </label>
+      <button id="btn-settings" title="Configuração de sincronização">⚙️</button>
     </div>
   </header>
 
@@ -128,6 +156,6 @@
   <img id="lightbox-img" alt="Imagem ampliada" />
 </div>
 
-<script src="js/app.js"></script>
+<script type="module" src="js/app.js"></script>
 </body>
 </html>
