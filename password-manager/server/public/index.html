@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>Gerenciador de Senhas</title>
+<link rel="stylesheet" href="style.css" />
+</head>
+<body>
+
+<!-- ---------- tela de login/cadastro ---------- -->
+<section id="auth-screen" class="auth-screen">
+  <form id="auth-form" class="auth-card">
+    <h1>🔐 Gerenciador de Senhas</h1>
+    <p id="auth-subtitle" class="muted">Entre na sua conta</p>
+
+    <label>Email
+      <input type="email" id="auth-email" required autocomplete="email" />
+    </label>
+    <label>Senha
+      <input type="password" id="auth-password" required autocomplete="current-password" minlength="8" />
+    </label>
+
+    <p id="auth-error" class="error hidden"></p>
+
+    <button type="submit" id="auth-submit" class="btn btn-primary">Entrar</button>
+    <p class="switch">
+      <span id="auth-switch-text">Não tem conta?</span>
+      <a href="#" id="auth-switch-link">Cadastre-se</a>
+    </p>
+  </form>
+</section>
+
+<!-- ---------- app principal (cofre) ---------- -->
+<section id="app-screen" class="app-screen hidden">
+  <header class="topbar">
+    <h1>🔐 Gerenciador de Senhas</h1>
+    <div class="topbar-right">
+      <span id="user-email" class="muted"></span>
+      <button id="logout-btn" class="btn btn-ghost">Sair</button>
+    </div>
+  </header>
+
+  <div class="layout">
+    <aside class="sidebar">
+      <h2>Grupos</h2>
+      <ul id="group-list" class="group-list"></ul>
+      <form id="new-group-form" class="new-group-form">
+        <input type="text" id="new-group-name" placeholder="Novo grupo (unidade)" required />
+        <button type="submit" class="btn btn-small">+</button>
+      </form>
+    </aside>
+
+    <main class="main">
+      <div class="main-toolbar">
+        <input type="search" id="search-input" placeholder="Buscar por título, URL ou usuário..." />
+        <button id="new-entry-btn" class="btn btn-primary">+ Nova senha</button>
+      </div>
+      <p id="current-group-label" class="muted"></p>
+      <div id="entry-list" class="entry-list"></div>
+      <p id="empty-msg" class="muted hidden">Nenhuma senha aqui ainda.</p>
+    </main>
+  </div>
+</section>
+
+<!-- ---------- modal de criar/editar senha ---------- -->
+<div id="entry-modal" class="modal-overlay hidden">
+  <form id="entry-form" class="modal-card">
+    <h2 id="entry-modal-title">Nova senha</h2>
+
+    <label>Título
+      <input type="text" id="entry-title" required placeholder="Ex: Wi-Fi loja, Painel Adyen..." />
+    </label>
+
+    <label>Grupo (unidade)
+      <select id="entry-group"></select>
+    </label>
+
+    <label>URL
+      <input type="url" id="entry-url" placeholder="https://..." />
+    </label>
+
+    <label>Usuário / login
+      <input type="text" id="entry-username" />
+    </label>
+
+    <label>Senha
+      <div class="password-row">
+        <input type="text" id="entry-password" required autocomplete="new-password" />
+        <button type="button" id="toggle-password-visibility" class="btn btn-small" title="Mostrar/ocultar">👁</button>
+        <button type="button" id="copy-password-btn" class="btn btn-small" title="Copiar">📋</button>
+      </div>
+    </label>
+
+    <details id="generator-panel" class="generator-panel">
+      <summary>Gerador de senha aleatória</summary>
+      <label>Tamanho: <span id="gen-length-value">16</span>
+        <input type="range" id="gen-length" min="6" max="64" value="16" />
+      </label>
+      <label class="checkbox"><input type="checkbox" id="gen-upper" checked /> Letras maiúsculas (A-Z)</label>
+      <label class="checkbox"><input type="checkbox" id="gen-lower" checked /> Letras minúsculas (a-z)</label>
+      <label class="checkbox"><input type="checkbox" id="gen-numbers" checked /> Números (0-9)</label>
+      <label class="checkbox"><input type="checkbox" id="gen-symbols" checked /> Símbolos (!@#$...)</label>
+      <label class="checkbox"><input type="checkbox" id="gen-exclude-ambiguous" /> Excluir caracteres ambíguos (l, 1, O, 0...)</label>
+      <button type="button" id="generate-btn" class="btn btn-secondary">🎲 Gerar senha</button>
+    </details>
+
+    <label>Observação
+      <textarea id="entry-note" rows="3" placeholder="Anotações opcionais..."></textarea>
+    </label>
+
+    <p id="entry-error" class="error hidden"></p>
+
+    <div class="modal-actions">
+      <button type="button" id="entry-cancel-btn" class="btn btn-ghost">Cancelar</button>
+      <button type="submit" class="btn btn-primary">Salvar</button>
+    </div>
+  </form>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>

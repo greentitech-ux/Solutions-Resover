@@ -1,0 +1,196 @@
+:root {
+  --bg: #0f1420;
+  --surface: #171e2e;
+  --surface-2: #1f2837;
+  --border: #2a3547;
+  --text: #e8ecf4;
+  --muted: #8b96ab;
+  --accent: #5b8cff;
+  --accent-hover: #4574f0;
+  --danger: #ef5a5a;
+  --radius: 10px;
+}
+
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.hidden { display: none !important; }
+.muted { color: var(--muted); font-size: 0.9rem; }
+.error { color: var(--danger); font-size: 0.9rem; }
+
+input, select, textarea {
+  width: 100%;
+  padding: 0.6rem 0.7rem;
+  border-radius: 8px;
+  border: 1px solid var(--border);
+  background: var(--surface-2);
+  color: var(--text);
+  font-size: 0.95rem;
+  font-family: inherit;
+}
+
+label { display: block; margin-bottom: 0.9rem; font-size: 0.9rem; }
+label.checkbox { display: flex; align-items: center; gap: 0.5rem; font-size: 0.85rem; }
+label.checkbox input { width: auto; }
+
+.btn {
+  border: none;
+  border-radius: 8px;
+  padding: 0.6rem 1rem;
+  font-size: 0.9rem;
+  cursor: pointer;
+  font-weight: 600;
+}
+.btn-primary { background: var(--accent); color: white; }
+.btn-primary:hover { background: var(--accent-hover); }
+.btn-secondary { background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.btn-ghost { background: transparent; color: var(--muted); border: 1px solid var(--border); }
+.btn-ghost:hover { color: var(--text); }
+.btn-small { padding: 0.4rem 0.6rem; font-size: 0.85rem; background: var(--surface-2); color: var(--text); border: 1px solid var(--border); }
+.btn-danger { color: var(--danger); }
+
+/* ---------- tela de login ---------- */
+.auth-screen {
+  min-height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1rem;
+}
+.auth-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 2rem;
+  width: 100%;
+  max-width: 380px;
+}
+.auth-card h1 { font-size: 1.3rem; margin-bottom: 0.3rem; }
+.auth-card .btn-primary { width: 100%; margin-top: 0.5rem; }
+.switch { text-align: center; font-size: 0.85rem; margin-top: 1rem; color: var(--muted); }
+.switch a { color: var(--accent); text-decoration: none; margin-left: 0.3rem; }
+
+/* ---------- app ---------- */
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 1rem 1.5rem;
+  border-bottom: 1px solid var(--border);
+}
+.topbar h1 { font-size: 1.1rem; margin: 0; }
+.topbar-right { display: flex; align-items: center; gap: 1rem; }
+
+.layout { display: flex; min-height: calc(100vh - 65px); }
+
+.sidebar {
+  width: 240px;
+  flex-shrink: 0;
+  border-right: 1px solid var(--border);
+  padding: 1rem;
+}
+.sidebar h2 { font-size: 0.85rem; text-transform: uppercase; color: var(--muted); margin: 0 0 0.7rem; }
+
+.group-list { list-style: none; margin: 0; padding: 0; }
+.group-list li {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0.5rem 0.6rem;
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 0.9rem;
+  gap: 0.4rem;
+}
+.group-list li:hover { background: var(--surface-2); }
+.group-list li.active { background: var(--accent); color: white; }
+.group-list li .group-name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.group-list li .group-actions { display: none; gap: 0.3rem; }
+.group-list li:hover .group-actions { display: flex; }
+.group-list li .group-actions button {
+  background: none; border: none; cursor: pointer; color: inherit; opacity: 0.7; font-size: 0.85rem;
+}
+.group-list li .group-actions button:hover { opacity: 1; }
+
+.new-group-form { display: flex; gap: 0.4rem; margin-top: 0.9rem; }
+
+.main { flex: 1; padding: 1.5rem; min-width: 0; }
+.main-toolbar { display: flex; gap: 0.8rem; margin-bottom: 0.6rem; }
+.main-toolbar input { flex: 1; }
+#current-group-label { margin: 0 0 1rem; }
+
+.entry-list { display: flex; flex-direction: column; gap: 0.7rem; }
+
+.entry-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1rem 1.2rem;
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+}
+.entry-main { flex: 1; min-width: 0; }
+.entry-title { font-weight: 600; margin: 0 0 0.2rem; }
+.entry-sub { font-size: 0.85rem; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.entry-sub a { color: var(--accent); text-decoration: none; }
+.entry-password-field {
+  font-family: 'SF Mono', Consolas, monospace;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 0.35rem 0.6rem;
+  font-size: 0.85rem;
+  min-width: 140px;
+  text-align: center;
+}
+.entry-actions { display: flex; gap: 0.4rem; }
+
+/* ---------- modal ---------- */
+.modal-overlay {
+  position: fixed;
+  inset: 0;
+  background: rgba(0, 0, 0, 0.6);
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 2rem 1rem;
+  overflow-y: auto;
+  z-index: 10;
+}
+.modal-card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 1.8rem;
+  width: 100%;
+  max-width: 460px;
+}
+.modal-card h2 { margin-top: 0; font-size: 1.1rem; }
+.modal-actions { display: flex; justify-content: flex-end; gap: 0.6rem; margin-top: 1.2rem; }
+
+.password-row { display: flex; gap: 0.4rem; }
+.password-row input { flex: 1; font-family: 'SF Mono', Consolas, monospace; }
+
+.generator-panel {
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 0.8rem 1rem;
+  margin-bottom: 0.9rem;
+}
+.generator-panel summary { cursor: pointer; font-size: 0.9rem; font-weight: 600; }
+.generator-panel label { margin-top: 0.7rem; margin-bottom: 0.4rem; }
+.generator-panel #generate-btn { width: 100%; margin-top: 0.5rem; }
+
+@media (max-width: 720px) {
+  .layout { flex-direction: column; }
+  .sidebar { width: auto; border-right: none; border-bottom: 1px solid var(--border); }
+  .entry-card { flex-wrap: wrap; }
+}
