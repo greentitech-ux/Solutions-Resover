@@ -41,6 +41,7 @@
       <button class="tab-btn active" data-tab="captura">Captura Rápida</button>
       <button class="tab-btn" data-tab="quadro">Quadro</button>
       <button class="tab-btn" data-tab="agenda">Agenda</button>
+      <button class="tab-btn" data-tab="reunioes">Reuniões</button>
       <button class="tab-btn" data-tab="metricas">Métricas</button>
     </nav>
     <div class="topbar-actions">
@@ -142,6 +143,68 @@
     <!-- AGENDA -->
     <section class="tab-panel" id="tab-agenda">
       <div id="agenda" class="agenda"></div>
+    </section>
+
+    <!-- REUNIÕES RECORRENTES -->
+    <section class="tab-panel" id="tab-reunioes">
+      <form id="form-recurring" class="capture-form">
+        <div class="capture-grid">
+          <label>
+            Nome da reunião
+            <input id="rec-title" placeholder="ex: Gerente Carlos, Domino's - Gerentes, Reunião Geral" required />
+          </label>
+
+          <label>
+            Recorrência
+            <select id="rec-type">
+              <option value="semanal">Semanal</option>
+              <option value="quinzenal">Quinzenal (2x por mês)</option>
+              <option value="mensal">Mensal</option>
+            </select>
+          </label>
+
+          <label id="rec-weekday-wrap">
+            Dia da semana
+            <select id="rec-weekday">
+              <option value="1">Segunda-feira</option>
+              <option value="2">Terça-feira</option>
+              <option value="3">Quarta-feira</option>
+              <option value="4">Quinta-feira</option>
+              <option value="5">Sexta-feira</option>
+              <option value="6">Sábado</option>
+              <option value="0">Domingo</option>
+            </select>
+          </label>
+
+          <label id="rec-startdate-wrap" class="hidden">
+            A partir de (define a semana)
+            <input type="date" id="rec-startdate" />
+          </label>
+
+          <label id="rec-dayofmonth-wrap" class="hidden">
+            Dia do mês
+            <input type="number" id="rec-dayofmonth" min="1" max="31" value="1" />
+          </label>
+
+          <label>
+            Horário
+            <input type="time" id="rec-time" required />
+          </label>
+
+          <label>
+            Criticidade
+            <select id="rec-criticality">
+              <option value="alta">🔴 Alta</option>
+              <option value="media" selected>🟡 Média</option>
+              <option value="baixa">🟢 Baixa</option>
+            </select>
+          </label>
+        </div>
+
+        <button type="submit" class="btn-primary">Salvar reunião recorrente</button>
+      </form>
+
+      <div id="recurring-list" class="recurring-list"></div>
     </section>
 
     <!-- MÉTRICAS -->

@@ -233,7 +233,22 @@ textarea { resize: vertical; }
 }
 .agenda-item .date { font-size: 0.8rem; color: var(--text-muted); min-width: 90px; }
 .agenda-item .text { flex: 1; font-size: 0.9rem; }
+.agenda-item.recurring { border-style: dashed; }
 .empty-state { color: var(--text-muted); font-size: 0.9rem; padding: 20px 0; }
+
+/* Reuniões recorrentes */
+.recurring-list { margin-top: 20px; display: flex; flex-direction: column; gap: 8px; }
+.recurring-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+}
+.recurring-item .title { flex: 1; font-size: 0.9rem; }
+.recurring-item .desc { font-size: 0.78rem; color: var(--text-muted); display: block; margin-top: 2px; }
 
 /* Metrics */
 .metrics { display: flex; flex-direction: column; gap: 24px; }

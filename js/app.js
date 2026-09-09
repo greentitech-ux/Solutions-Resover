@@ -130,6 +130,66 @@ function formatDate(isoDate) {
   return `${d}/${m}/${y}`;
 }
 
+const WEEKDAY_NAMES = ["Domingo", "Segunda-feira", "Terça-feira", "Quarta-feira", "Quinta-feira", "Sexta-feira", "Sábado"];
+const RECURRENCE_LABELS = { semanal: "Semanal", quinzenal: "Quinzenal", mensal: "Mensal" };
+
+function isoFromDate(d) {
+  return d.getFullYear() + "-" + String(d.getMonth() + 1).padStart(2, "0") + "-" + String(d.getDate()).padStart(2, "0");
+}
+
+/** Gera as próximas datas de ocorrência de uma reunião recorrente dentro da janela informada. */
+function computeOccurrences(rec, windowDays = 60) {
+  const results = [];
+  const start = new Date(todayISO() + "T00:00:00");
+  const end = new Date(start.getTime() + windowDays * 86400000);
+
+  if (rec.type === "mensal") {
+    let cursor = new Date(start.getFullYear(), start.getMonth(), 1);
+    while (cursor <= end) {
+      const y = cursor.getFullYear();
+      const m = cursor.getMonth();
+      const lastDay = new Date(y, m + 1, 0).getDate();
+      const day = Math.min(Number(rec.dayOfMonth) || 1, lastDay);
+      const occ = new Date(y, m, day);
+      if (occ >= start && occ <= end) results.push(isoFromDate(occ));
+      cursor = new Date(y, m + 1, 1);
+    }
+    return results;
+  }
+
+  // semanal / quinzenal: avança dia a dia até achar o dia da semana certo
+  let cursorDate = new Date(start);
+  while (cursorDate.getDay() !== Number(rec.weekday)) {
+    cursorDate = new Date(cursorDate.getTime() + 86400000);
+  }
+
+  if (rec.type === "quinzenal" && rec.startDate) {
+    let anchor = new Date(rec.startDate + "T00:00:00");
+    while (anchor.getDay() !== Number(rec.weekday)) {
+      anchor = new Date(anchor.getTime() + 86400000);
+    }
+    const diffDays = Math.round((cursorDate - anchor) / 86400000);
+    const mod = ((diffDays % 14) + 14) % 14;
+    if (mod !== 0) cursorDate = new Date(cursorDate.getTime() + (14 - mod) * 86400000);
+  }
+
+  const step = rec.type === "quinzenal" ? 14 : 7;
+  while (cursorDate <= end) {
+    results.push(isoFromDate(cursorDate));
+    cursorDate = new Date(cursorDate.getTime() + step * 86400000);
+  }
+  return results;
+}
+
+function describeRecurrence(rec) {
+  if (rec.type === "mensal") return `Todo dia ${rec.dayOfMonth} do mês, às ${rec.time}`;
+  const weekdayName = WEEKDAY_NAMES[Number(rec.weekday)];
+  if (rec.type === "quinzenal") {
+    return `A cada 15 dias, ${weekdayName} às ${rec.time}` + (rec.startDate ? ` (a partir de ${formatDate(rec.startDate)})` : "");
+  }
+  return `Toda ${weekdayName} às ${rec.time}`;
+}
+
 const STATUS_LABELS = {
   a_fazer: "A Fazer",
   em_andamento: "Em Andamento",
@@ -144,6 +204,7 @@ const CRIT_LABELS = { alta: "🔴 Alta", media: "🟡 Média", baixa: "🟢 Baix
  * Estado em memória
  * ------------------------------------------------------------------- */
 let items = [];
+let recurringMeetings = [];
 let pendingImageDataUrl = null; // dataURL string enquanto o form está aberto
 
 function uid() {
@@ -155,7 +216,9 @@ function uid() {
  * ------------------------------------------------------------------- */
 let db = null;
 let itemsCollectionRef = null;
+let recurringCollectionRef = null;
 let unsubscribeItems = null;
+let unsubscribeRecurring = null;
 
 function setSyncStatus(state) {
   const el = document.getElementById("sync-status");
@@ -185,6 +248,7 @@ async function connect(config, code) {
     // múltiplas abas abertas ou navegador sem suporte: segue sem cache local persistente
   }
   itemsCollectionRef = collection(db, "spaces", code, "items");
+  recurringCollectionRef = collection(db, "spaces", code, "recurring");
 
   if (unsubscribeItems) unsubscribeItems();
   unsubscribeItems = onSnapshot(
@@ -204,6 +268,17 @@ async function connect(config, code) {
       setSyncStatus("error");
     }
   );
+
+  if (unsubscribeRecurring) unsubscribeRecurring();
+  unsubscribeRecurring = onSnapshot(
+    recurringCollectionRef,
+    (snapshot) => {
+      recurringMeetings = snapshot.docs.map((d) => ({ id: d.id, ...d.data() }));
+      renderRecurringList();
+      renderAgenda();
+    },
+    (err) => console.error(err)
+  );
 }
 
 async function putItem(item) {
@@ -219,6 +294,16 @@ async function putItem(item) {
 async function deleteItem(id) {
   if (!itemsCollectionRef) return;
   await deleteDoc(doc(itemsCollectionRef, id));
+}
+
+async function putRecurring(rec) {
+  if (!recurringCollectionRef) return;
+  await setDoc(doc(recurringCollectionRef, rec.id), rec);
+}
+
+async function deleteRecurring(id) {
+  if (!recurringCollectionRef) return;
+  await deleteDoc(doc(recurringCollectionRef, id));
 }
 
 async function importItems(list) {
@@ -329,6 +414,19 @@ const board = $("#board");
 const agendaEl = $("#agenda");
 const metricsEl = $("#metrics");
 
+const formRecurring = $("#form-recurring");
+const recTitle = $("#rec-title");
+const recType = $("#rec-type");
+const recWeekdayWrap = $("#rec-weekday-wrap");
+const recWeekday = $("#rec-weekday");
+const recStartDateWrap = $("#rec-startdate-wrap");
+const recStartDate = $("#rec-startdate");
+const recDayOfMonthWrap = $("#rec-dayofmonth-wrap");
+const recDayOfMonth = $("#rec-dayofmonth");
+const recTime = $("#rec-time");
+const recCriticality = $("#rec-criticality");
+const recurringListEl = $("#recurring-list");
+
 const filterSearch = $("#filter-search");
 const filterTheme = $("#filter-theme");
 const filterCriticality = $("#filter-criticality");
@@ -403,6 +501,7 @@ $$(".tab-btn").forEach((btn) => {
     if (btn.dataset.tab === "agenda") renderAgenda();
     if (btn.dataset.tab === "metricas") renderMetrics();
     if (btn.dataset.tab === "quadro") renderBoard();
+    if (btn.dataset.tab === "reunioes") renderRecurringList();
   });
 });
 
@@ -494,6 +593,73 @@ formItem.addEventListener("submit", async (e) => {
   suggestionBox.classList.add("hidden");
   suggestedTheme = null;
 });
+
+/* ---------------------------------------------------------------------
+ * Reuniões recorrentes
+ * ------------------------------------------------------------------- */
+function updateRecurringFieldsVisibility() {
+  const type = recType.value;
+  recWeekdayWrap.classList.toggle("hidden", type === "mensal");
+  recStartDateWrap.classList.toggle("hidden", type !== "quinzenal");
+  recDayOfMonthWrap.classList.toggle("hidden", type !== "mensal");
+}
+
+recType.addEventListener("change", updateRecurringFieldsVisibility);
+updateRecurringFieldsVisibility();
+
+formRecurring.addEventListener("submit", async (e) => {
+  e.preventDefault();
+  const title = recTitle.value.trim();
+  const time = recTime.value;
+  if (!title || !time) return;
+
+  const rec = {
+    id: uid(),
+    title,
+    type: recType.value,
+    weekday: recType.value !== "mensal" ? Number(recWeekday.value) : null,
+    startDate: recType.value === "quinzenal" ? recStartDate.value || todayISO() : null,
+    dayOfMonth: recType.value === "mensal" ? Number(recDayOfMonth.value) || 1 : null,
+    time,
+    criticality: recCriticality.value,
+    createdAt: Date.now()
+  };
+
+  await putRecurring(rec);
+  formRecurring.reset();
+  recCriticality.value = "media";
+  recDayOfMonth.value = "1";
+  updateRecurringFieldsVisibility();
+});
+
+function renderRecurringList() {
+  if (!recurringListEl) return;
+  if (!recurringMeetings.length) {
+    recurringListEl.innerHTML = `<p class="empty-state">Nenhuma reunião recorrente cadastrada ainda.</p>`;
+    return;
+  }
+  recurringListEl.innerHTML = recurringMeetings
+    .slice()
+    .sort((a, b) => a.title.localeCompare(b.title))
+    .map(
+      (rec) => `
+      <div class="recurring-item">
+        <span class="title">🔁 ${escapeHtml(rec.title)}
+          <span class="desc">${RECURRENCE_LABELS[rec.type]} — ${escapeHtml(describeRecurrence(rec))}</span>
+        </span>
+        <span class="badge">${CRIT_LABELS[rec.criticality]}</span>
+        <button class="icon-btn btn-delete-recurring" data-id="${rec.id}" title="Excluir">🗑️</button>
+      </div>`
+    )
+    .join("");
+
+  $$(".btn-delete-recurring").forEach((btn) => {
+    btn.addEventListener("click", async () => {
+      if (!confirm("Excluir esta reunião recorrente?")) return;
+      await deleteRecurring(btn.dataset.id);
+    });
+  });
+}
 
 /* ---------------------------------------------------------------------
  * Lista de temas (datalist + filtro)
@@ -626,6 +792,21 @@ function renderAgenda() {
   if (!agendaEl) return;
   const withDate = items.filter((i) => i.dueDate).sort((a, b) => a.dueDate.localeCompare(b.dueDate));
 
+  const recurringOccurrences = [];
+  for (const rec of recurringMeetings) {
+    for (const date of computeOccurrences(rec, 60)) {
+      recurringOccurrences.push({
+        id: rec.id + "@" + date,
+        text: rec.title,
+        theme: RECURRENCE_LABELS[rec.type],
+        criticality: rec.criticality,
+        dueDate: date,
+        time: rec.time,
+        isRecurring: true
+      });
+    }
+  }
+
   const groups = { overdue: [], today: [], next7: [], later: [], done: [] };
   for (const it of withDate) {
     if (it.status === "feito") { groups.done.push(it); continue; }
@@ -635,6 +816,15 @@ function renderAgenda() {
     else if (d <= 7) groups.next7.push(it);
     else groups.later.push(it);
   }
+  for (const occ of recurringOccurrences) {
+    const d = daysUntil(occ.dueDate);
+    if (d === 0) groups.today.push(occ);
+    else if (d <= 7) groups.next7.push(occ);
+    else groups.later.push(occ);
+  }
+  groups.today.sort((a, b) => (a.time || "").localeCompare(b.time || ""));
+  groups.next7.sort((a, b) => a.dueDate.localeCompare(b.dueDate) || (a.time || "").localeCompare(b.time || ""));
+  groups.later.sort((a, b) => a.dueDate.localeCompare(b.dueDate) || (a.time || "").localeCompare(b.time || ""));
 
   const sections = [
     ["overdue", "⏰ Atrasados", groups.overdue],
@@ -667,6 +857,13 @@ function renderAgenda() {
 }
 
 function renderAgendaItem(it) {
+  if (it.isRecurring) {
+    return `
+      <div class="agenda-item recurring">
+        <span class="date">${formatDate(it.dueDate)}${it.time ? " " + it.time : ""}</span>
+        <span class="text">🔁 ${escapeHtml(it.text)} <span class="badge">${escapeHtml(it.theme)}</span> <span class="badge">${CRIT_LABELS[it.criticality]}</span></span>
+      </div>`;
+  }
   return `
     <div class="agenda-item">
       <span class="date">${formatDate(it.dueDate)}</span>
