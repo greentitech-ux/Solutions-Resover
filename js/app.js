@@ -392,6 +392,11 @@ const appEl = $("#app");
 const formSetup = $("#form-setup");
 const setupConfigInput = $("#setup-config");
 const setupCodeInput = $("#setup-code");
+const setupCodeExistingInput = $("#setup-code-existing-input");
+const setupCodeNewWrap = $("#setup-code-new");
+const setupCodeExistingWrap = $("#setup-code-existing");
+const setupHasConfigRadios = $$('input[name="setup-has-config"]');
+const setupHowto = $("#setup-howto");
 const setupError = $("#setup-error");
 const btnGenerateCode = $("#btn-generate-code");
 const btnSettings = $("#btn-settings");
@@ -438,14 +443,32 @@ const lightboxImg = $("#lightbox-img");
 /* ---------------------------------------------------------------------
  * Tela de configuração
  * ------------------------------------------------------------------- */
+function getSelectedSetupMode() {
+  return setupHasConfigRadios.find((r) => r.checked)?.value || "no";
+}
+
+function updateSetupModeVisibility() {
+  const isExisting = getSelectedSetupMode() === "yes";
+  setupCodeNewWrap.classList.toggle("hidden", isExisting);
+  setupCodeExistingWrap.classList.toggle("hidden", !isExisting);
+  setupHowto.open = !isExisting;
+}
+
+setupHasConfigRadios.forEach((r) => r.addEventListener("change", updateSetupModeVisibility));
+updateSetupModeVisibility();
+
 function showSetup(prefill) {
   setupError.classList.add("hidden");
   setupScreen.classList.remove("hidden");
   appEl.classList.add("hidden");
   if (prefill) {
     setupConfigInput.value = JSON.stringify(prefill.config, null, 2);
-    setupCodeInput.value = prefill.code;
+    setupHasConfigRadios.forEach((r) => (r.checked = r.value === "yes"));
+    setupCodeExistingInput.value = prefill.code;
+  } else {
+    setupHasConfigRadios.forEach((r) => (r.checked = r.value === "no"));
   }
+  updateSetupModeVisibility();
 }
 
 function showApp() {
@@ -469,15 +492,22 @@ formSetup.addEventListener("submit", async (e) => {
   try {
     config = parseFirebaseConfigInput(setupConfigInput.value);
     if (!config || !config.apiKey || !config.projectId) {
-      throw new Error("Configuração incompleta: verifique se colou o objeto firebaseConfig inteiro.");
+      throw new Error("Verifique se colou o bloco firebaseConfig inteiro (Passo 2).");
     }
   } catch (err) {
     setupError.textContent = "Configuração inválida: " + err.message;
     setupError.classList.remove("hidden");
     return;
   }
-  const code = setupCodeInput.value.trim();
-  if (!code) return;
+  const code = getSelectedSetupMode() === "yes" ? setupCodeExistingInput.value.trim() : setupCodeInput.value.trim();
+  if (!code) {
+    setupError.textContent =
+      getSelectedSetupMode() === "yes"
+        ? "Digite o código do espaço usado no outro aparelho (Passo 3)."
+        : "Clique em \"Gerar código\" no Passo 3.";
+    setupError.classList.remove("hidden");
+    return;
+  }
 
   try {
     await connect(config, code);

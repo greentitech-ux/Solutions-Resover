@@ -292,11 +292,13 @@ textarea { resize: vertical; }
   border-radius: var(--radius);
   box-shadow: var(--shadow);
   padding: 24px;
-  max-width: 480px;
+  max-width: 560px;
   width: 100%;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 16px;
+  max-height: 90vh;
+  overflow-y: auto;
 }
 .setup-card h1 { margin: 0; font-size: 1.2rem; }
 .setup-intro { font-size: 0.85rem; color: var(--text-muted); margin: 0; }
@@ -305,6 +307,47 @@ textarea { resize: vertical; }
 .setup-code-row { display: flex; gap: 8px; }
 .setup-code-row input { flex: 1; }
 .setup-error { color: var(--alta); font-size: 0.85rem; margin: 0; }
+
+.setup-step {
+  display: flex;
+  gap: 12px;
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 14px;
+  background: var(--bg);
+}
+.setup-step-num {
+  flex-shrink: 0;
+  width: 26px;
+  height: 26px;
+  border-radius: 50%;
+  background: var(--primary);
+  color: #fff;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+.setup-step-body { flex: 1; display: flex; flex-direction: column; gap: 8px; min-width: 0; }
+.setup-step-body > strong { font-size: 0.9rem; color: var(--text); }
+.setup-help { font-size: 0.78rem; color: var(--text-muted); margin: 0; }
+
+.setup-radio-row { display: flex; flex-direction: column; gap: 6px; }
+.setup-radio { flex-direction: row !important; align-items: center; gap: 8px !important; font-size: 0.85rem !important; color: var(--text) !important; }
+.setup-radio input { width: auto; }
+
+.setup-howto {
+  background: var(--surface);
+  border: 1px dashed var(--border);
+  border-radius: 8px;
+  padding: 10px 12px;
+  font-size: 0.82rem;
+}
+.setup-howto summary { cursor: pointer; font-weight: 600; color: var(--primary); }
+.setup-howto ol { margin: 10px 0 0; padding-left: 20px; display: flex; flex-direction: column; gap: 8px; }
+.setup-howto a { color: var(--primary); }
+.setup-howto code { background: var(--bg); padding: 1px 5px; border-radius: 4px; font-size: 0.78rem; }
 
 .sync-status {
   font-size: 0.8rem;

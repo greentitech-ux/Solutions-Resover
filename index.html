@@ -12,20 +12,61 @@
 <div id="setup-screen" class="setup-screen hidden">
   <form id="form-setup" class="setup-card">
     <h1>🗂️ Secretário Pessoal</h1>
-    <p class="setup-intro">Para sincronizar seus itens entre celular e computador, cole abaixo a configuração do seu projeto Firebase e defina um código de espaço (o mesmo código em todos os aparelhos que devem compartilhar os dados).</p>
+    <p class="setup-intro">Pra usar em mais de um aparelho e ver os mesmos dados em todos, você precisa de uma "casa" na nuvem gratuita (Firebase) onde os itens ficam guardados. É só fazer isso uma vez.</p>
 
-    <label>
-      Configuração do Firebase (objeto <code>firebaseConfig</code>)
-      <textarea id="setup-config" rows="8" placeholder='{"apiKey": "...", "authDomain": "...", "projectId": "...", ...}' required></textarea>
-    </label>
+    <div class="setup-step">
+      <span class="setup-step-num">1</span>
+      <div class="setup-step-body">
+        <strong>Você já tem essa "casa" configurada?</strong>
+        <div class="setup-radio-row">
+          <label class="setup-radio"><input type="radio" name="setup-has-config" value="no" checked /> Não, é a primeira vez</label>
+          <label class="setup-radio"><input type="radio" name="setup-has-config" value="yes" /> Sim, já configurei antes</label>
+        </div>
 
-    <label>
-      Código do espaço (compartilhe entre seus aparelhos)
-      <div class="setup-code-row">
-        <input id="setup-code" placeholder="ex: joao-secretario-8f2k" required />
-        <button type="button" id="btn-generate-code" class="btn-chip">🎲 Gerar código</button>
+        <details id="setup-howto" class="setup-howto" open>
+          <summary>📘 Ver passo a passo (leva ~3 minutos)</summary>
+          <ol>
+            <li>Abra o <a href="https://console.firebase.google.com/" target="_blank" rel="noopener">Firebase Console ↗</a> e entre com sua conta Google.</li>
+            <li>Clique em <strong>"Criar projeto"</strong>, dê um nome qualquer e pode desligar o Google Analytics.</li>
+            <li>No menu lateral, vá em <strong>Compilação → Firestore Database → Criar banco de dados</strong>. Escolha o modo <strong>Produção</strong>.</li>
+            <li>Clique na engrenagem ⚙️ (canto superior) → <strong>Configurações do projeto</strong>. Em "Seus apps", clique no ícone <code>&lt;/&gt;</code> (Web) e dê um nome.</li>
+            <li>Aparecerá um bloco de código começando com <code>const firebaseConfig = {'{'} ... {'}'}</code>. Copie esse bloco inteiro.</li>
+            <li>Cole esse bloco no campo abaixo (Passo 2).</li>
+          </ol>
+        </details>
       </div>
-    </label>
+    </div>
+
+    <div class="setup-step">
+      <span class="setup-step-num">2</span>
+      <div class="setup-step-body">
+        <label>
+          <strong>Cole aqui a configuração copiada do Firebase</strong>
+          <textarea id="setup-config" rows="7" placeholder='const firebaseConfig = { apiKey: "...", authDomain: "...", projectId: "...", ... };' required></textarea>
+        </label>
+      </div>
+    </div>
+
+    <div class="setup-step">
+      <span class="setup-step-num">3</span>
+      <div class="setup-step-body">
+        <strong>Código do espaço</strong>
+        <p class="setup-help">É como o nome de uma sala: todos os aparelhos que usarem o <em>mesmo código</em> veem os mesmos dados.</p>
+
+        <div id="setup-code-new" class="setup-code-mode">
+          <p class="setup-help">Este é o primeiro aparelho — gere um código novo e depois use esse mesmo código nos outros aparelhos (celular, computador, etc.).</p>
+          <div class="setup-code-row">
+            <input id="setup-code" placeholder="clique em gerar →" required readonly />
+            <button type="button" id="btn-generate-code" class="btn-chip">🎲 Gerar código</button>
+          </div>
+        </div>
+
+        <div id="setup-code-existing" class="setup-code-mode hidden">
+          <p class="setup-help">Digite exatamente o mesmo código que você usou no outro aparelho.</p>
+          <input id="setup-code-existing-input" placeholder="ex: joao-secretario-8f2k" />
+        </div>
+      </div>
+    </div>
 
     <p id="setup-error" class="setup-error hidden"></p>
 
